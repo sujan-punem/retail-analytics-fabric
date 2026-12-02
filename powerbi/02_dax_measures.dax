@@ -1,0 +1,234 @@
+// =====================================================================
+// UrbanCart Retail Model - DAX measures
+// Create each one in the _Measures table (New measure), set the display folder shown.
+// Revenue rule: only Completed orders count as revenue.
+// =====================================================================
+
+
+// ---------------------------------------------------------------- 1 Sales
+Revenue =
+CALCULATE ( SUM ( fact_sales[Net_Amount] ), fact_sales[Order_Status] = "Completed" )
+
+Gross Sales =
+CALCULATE ( SUM ( fact_sales[Gross_Amount] ), fact_sales[Order_Status] = "Completed" )
+
+Discount Given =
+CALCULATE ( SUM ( fact_sales[Discount_Amount] ), fact_sales[Order_Status] = "Completed" )
+
+Avg Discount % =
+DIVIDE ( [Discount Given], [Gross Sales] )
+
+Profit =
+CALCULATE ( SUM ( fact_sales[Profit_Amount] ), fact_sales[Order_Status] = "Completed" )
+
+Profit Margin % =
+DIVIDE ( [Profit], [Revenue] )
+
+Orders =
+CALCULATE ( DISTINCTCOUNT ( fact_sales[Order_ID] ), fact_sales[Order_Status] = "Completed" )
+
+AOV =
+DIVIDE ( [Revenue], [Orders] )
+
+Units Sold =
+CALCULATE ( SUM ( fact_sales[Quantity] ), fact_sales[Order_Status] = "Completed" )
+
+Return Rate % =
+DIVIDE (
+    CALCULATE ( DISTINCTCOUNT ( fact_sales[Order_ID] ), fact_sales[Order_Status] = "Returned" ),
+    DISTINCTCOUNT ( fact_sales[Order_ID] )
+)
+
+Online Share % =
+DIVIDE ( CALCULATE ( [Revenue], fact_sales[Channel] = "Online" ), [Revenue] )
+
+
+// ---------------------------------------------------------------- 2 Time Intelligence
+// (requires dim_date marked as date table)
+Revenue LY =
+CALCULATE ( [Revenue], SAMEPERIODLASTYEAR ( dim_date[Date] ) )
+
+Revenue YoY % =
+DIVIDE ( [Revenue] - [Revenue LY], [Revenue LY] )
+
+Revenue PM =
+CALCULATE ( [Revenue], DATEADD ( dim_date[Date], -1, MONTH ) )
+
+Revenue MoM % =
+DIVIDE ( [Revenue] - [Revenue PM], [Revenue PM] )
+
+Revenue YTD =
+TOTALYTD ( [Revenue], dim_date[Date] )
+
+// Indian financial year ends 31 March
+Revenue FYTD =
+TOTALYTD ( [Revenue], dim_date[Date], "03-31" )
+
+Revenue YTD LY =
+CALCULATE ( [Revenue YTD], SAMEPERIODLASTYEAR ( dim_date[Date] ) )
+
+Revenue Rolling 3M =
+CALCULATE (
+    [Revenue],
+    DATESINPERIOD ( dim_date[Date], MAX ( dim_date[Date] ), -3, MONTH )
+)
+
+Profit LY =
+CALCULATE ( [Profit], SAMEPERIODLASTYEAR ( dim_date[Date] ) )
+
+Profit YoY % =
+DIVIDE ( [Profit] - [Profit LY], [Profit LY] )
+
+Orders LY =
+CALCULATE ( [Orders], SAMEPERIODLASTYEAR ( dim_date[Date] ) )
+
+// KPI card arrow: ▲ green / ▼ red (use with conditional formatting on font colour)
+Revenue YoY Label =
+VAR g = [Revenue YoY %]
+RETURN
+    IF ( ISBLANK ( g ), "No prior year",
+        IF ( g >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( g ), "0.0%" ) & " vs LY" )
+
+YoY Colour =
+IF ( [Revenue YoY %] >= 0, "#2E9E6A", "#D64545" )
+
+
+// ---------------------------------------------------------------- 3 Customers
+Active Customers =
+CALCULATE ( DISTINCTCOUNT ( fact_sales[Customer_ID] ), fact_sales[Order_Status] = "Completed" )
+
+// customers whose FIRST ever purchase falls inside the selected period (respects store/channel slicers)
+New Customers =
+VAR StartOfPeriod = MIN ( dim_date[Date] )
+VAR ActiveNow =
+    CALCULATETABLE ( VALUES ( fact_sales[Customer_ID] ), fact_sales[Order_Status] = "Completed" )
+RETURN
+    COUNTROWS (
+        FILTER (
+            ActiveNow,
+            LOOKUPVALUE ( dim_customer[First_Purchase_Date],
+                          dim_customer[Customer_ID], fact_sales[Customer_ID] ) >= StartOfPeriod
+        )
+    )
+
+Returning Customers =
+[Active Customers] - [New Customers]
+
+Revenue per Customer =
+DIVIDE ( [Revenue], [Active Customers] )
+
+Orders per Customer =
+DIVIDE ( [Orders], [Active Customers] )
+
+High Risk Customers =
+CALCULATE ( COUNTROWS ( customer_analytics ), customer_analytics[Churn_Risk_Band] = "High" )
+
+High Risk Lifetime Value =
+CALCULATE ( SUM ( customer_analytics[Lifetime_Revenue] ), customer_analytics[Churn_Risk_Band] = "High" )
+
+Avg Churn Probability =
+AVERAGE ( customer_analytics[Churn_Probability] )
+
+Segment Revenue Share % =
+DIVIDE (
+    SUM ( customer_analytics[Lifetime_Revenue] ),
+    CALCULATE ( SUM ( customer_analytics[Lifetime_Revenue] ), ALL ( customer_analytics[RFM_Segment] ) )
+)
+
+
+// ---------------------------------------------------------------- 4 Products
+Product Rank =
+IF (
+    HASONEVALUE ( dim_product[Product_Name] ),
+    RANKX ( ALLSELECTED ( dim_product[Product_Name] ), [Revenue], , DESC, DENSE )
+)
+
+// table 'Top N' (column [Top N]) is created by the numeric range parameter "Top N"
+// Use: put [Is In Top N] in the visual's filter pane = 1
+Is In Top N =
+IF ( [Product Rank] <= SELECTEDVALUE ( 'Top N'[Top N], 10 ), 1, 0 )
+
+Pareto Cumulative % =
+VAR CurrentRevenue = [Revenue]
+VAR AllRevenue = CALCULATE ( [Revenue], ALLSELECTED ( dim_product ) )
+VAR Cumulative =
+    SUMX (
+        FILTER ( ALLSELECTED ( dim_product[Product_Name] ), [Revenue] >= CurrentRevenue ),
+        [Revenue]
+    )
+RETURN
+    DIVIDE ( Cumulative, AllRevenue )
+
+Category Share % =
+DIVIDE ( [Revenue], CALCULATE ( [Revenue], ALLSELECTED ( dim_product[Category] ) ) )
+
+// What-if: profit if discounts changed by X percentage points ('Discount Change %' parameter)
+Profit What-If =
+VAR Change = SELECTEDVALUE ( 'Discount Change %'[Discount Change %], 0 ) / 100
+RETURN
+    [Profit] - Change * [Gross Sales]
+
+
+// ---------------------------------------------------------------- 5 Campaign (A/B test)
+Campaign Customers =
+COUNTROWS ( fact_campaign )
+
+Campaign Conversion % =
+DIVIDE ( SUM ( fact_campaign[Purchased_30D] ), COUNTROWS ( fact_campaign ) )
+
+Conversion Control % =
+CALCULATE ( [Campaign Conversion %], fact_campaign[Test_Group] = "Control" )
+
+Conversion Treatment % =
+CALCULATE ( [Campaign Conversion %], fact_campaign[Test_Group] = "Treatment" )
+
+Conversion Lift (pp) =
+( [Conversion Treatment %] - [Conversion Control %] ) * 100
+
+Revenue per Recipient =
+DIVIDE ( SUM ( fact_campaign[Revenue_30D] ), COUNTROWS ( fact_campaign ) )
+
+Incremental Revenue =
+VAR RpcT = CALCULATE ( [Revenue per Recipient], fact_campaign[Test_Group] = "Treatment" )
+VAR RpcC = CALCULATE ( [Revenue per Recipient], fact_campaign[Test_Group] = "Control" )
+VAR NT   = CALCULATE ( COUNTROWS ( fact_campaign ), fact_campaign[Test_Group] = "Treatment" )
+RETURN ( RpcT - RpcC ) * NT
+
+AB P-Value =
+MAX ( ab_test_summary[P_Value] )
+
+AB Verdict =
+IF ( [AB P-Value] < 0.05,
+     "Statistically significant (p = " & FORMAT ( [AB P-Value], "0.000" ) & ")",
+     "Not significant (p = " & FORMAT ( [AB P-Value], "0.000" ) & ")" )
+
+
+// ---------------------------------------------------------------- 6 Forecast
+Forecast Revenue =
+CALCULATE ( SUM ( sales_forecast[Revenue] ), sales_forecast[Type] = "Forecast" )
+
+Forecast Lower =
+CALCULATE ( SUM ( sales_forecast[Lower_Bound] ), sales_forecast[Type] = "Forecast" )
+
+Forecast Upper =
+CALCULATE ( SUM ( sales_forecast[Upper_Bound] ), sales_forecast[Type] = "Forecast" )
+
+// actual line that stops where forecast starts (cleaner chart)
+Actual Revenue (chart) =
+IF ( MAX ( dim_date[Date] ) <= DATE ( 2025, 12, 31 ), [Revenue] )
+
+
+// ---------------------------------------------------------------- 7 UI Helpers
+Selected Store Title =
+"Sales performance - " & SELECTEDVALUE ( dim_store[Store_Name], "All stores" )
+
+Revenue (₹ L/Cr) =
+VAR r = [Revenue]
+RETURN
+    SWITCH ( TRUE (),
+        r >= 1e7, FORMAT ( r / 1e7, "₹0.00" ) & " Cr",
+        r >= 1e5, FORMAT ( r / 1e5, "₹0.0" ) & " L",
+        FORMAT ( r, "₹#,0" ) )
+
+Last Refreshed =
+"Data through " & FORMAT ( CALCULATE ( MAX ( fact_sales[Order_Date] ), ALL ( fact_sales ) ), "dd mmm yyyy" )

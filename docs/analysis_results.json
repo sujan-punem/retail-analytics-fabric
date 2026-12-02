@@ -1,0 +1,263 @@
+{
+  "kpi_by_year": [
+    {
+      "Year": 2023,
+      "Revenue": 22915019.25,
+      "Profit": 5646838.12,
+      "Orders": 13948,
+      "Customers": 2365,
+      "AOV": 1642.89,
+      "Margin_%": 24.64,
+      "Revenue_YoY_%": NaN
+    },
+    {
+      "Year": 2024,
+      "Revenue": 35158521.25,
+      "Profit": 8766967.2,
+      "Orders": 21547,
+      "Customers": 3151,
+      "AOV": 1631.71,
+      "Margin_%": 24.94,
+      "Revenue_YoY_%": 53.43
+    },
+    {
+      "Year": 2025,
+      "Revenue": 42972839.85,
+      "Profit": 10706458.04,
+      "Orders": 26671,
+      "Customers": 3729,
+      "AOV": 1611.22,
+      "Margin_%": 24.91,
+      "Revenue_YoY_%": 22.23
+    }
+  ],
+  "peak_month_index": 155.2,
+  "low_month_index": 71.0,
+  "worst_store": {
+    "name": "UrbanCart T Nagar",
+    "yoy_pct": -36.2,
+    "rev_2024": 1818260,
+    "rev_2025": 1160835
+  },
+  "median_store_yoy_pct": 28.3,
+  "worst_store_decline_start": "2025-02",
+  "pareto_products_for_80pct": 49,
+  "pareto_share_of_catalog_pct": 40.8,
+  "category_margin": [
+    {
+      "Category": "Beauty",
+      "Revenue": 8764731.2,
+      "Profit": 4138655.5,
+      "Margin_%": 47.2
+    },
+    {
+      "Category": "Clothing",
+      "Revenue": 29353342.6,
+      "Profit": 11522295.4,
+      "Margin_%": 39.3
+    },
+    {
+      "Category": "Electronics",
+      "Revenue": 15991008.4,
+      "Profit": 2324559.1,
+      "Margin_%": 14.5
+    },
+    {
+      "Category": "Groceries",
+      "Revenue": 24461913.6,
+      "Profit": 1412374.7,
+      "Margin_%": 5.8
+    },
+    {
+      "Category": "Home & Kitchen",
+      "Revenue": 14912091.4,
+      "Profit": 3613323.7,
+      "Margin_%": 24.2
+    },
+    {
+      "Category": "Sports",
+      "Revenue": 7563293.1,
+      "Profit": 2109054.9,
+      "Margin_%": 27.9
+    }
+  ],
+  "discount_analysis": [
+    {
+      "Discount_Pct": 0.0,
+      "Avg_Qty": 1.88,
+      "Revenue": 48564006.0,
+      "Profit": 14504841.22,
+      "Margin_%": 29.87
+    },
+    {
+      "Discount_Pct": 5.0,
+      "Avg_Qty": 1.87,
+      "Revenue": 15277963.65,
+      "Profit": 3940043.89,
+      "Margin_%": 25.79
+    },
+    {
+      "Discount_Pct": 10.0,
+      "Avg_Qty": 1.87,
+      "Revenue": 19824685.2,
+      "Profit": 4403217.83,
+      "Margin_%": 22.21
+    },
+    {
+      "Discount_Pct": 15.0,
+      "Avg_Qty": 1.88,
+      "Revenue": 8783206.4,
+      "Profit": 1532722.87,
+      "Margin_%": 17.45
+    },
+    {
+      "Discount_Pct": 20.0,
+      "Avg_Qty": 1.86,
+      "Revenue": 6033756.8,
+      "Profit": 751351.78,
+      "Margin_%": 12.45
+    },
+    {
+      "Discount_Pct": 30.0,
+      "Avg_Qty": 1.88,
+      "Revenue": 2562762.3,
+      "Profit": -11914.23,
+      "Margin_%": -0.46
+    }
+  ],
+  "rfm_segments": [
+    {
+      "RFM_Segment": "Champions",
+      "Customers": 1049,
+      "Revenue": 52779448.5,
+      "Avg_Recency": 13.2,
+      "Avg_Orders": 30.9,
+      "Customers_%": 23.7,
+      "Revenue_%": 52.2
+    },
+    {
+      "RFM_Segment": "At Risk",
+      "Customers": 661,
+      "Revenue": 15657291.2,
+      "Avg_Recency": 273.3,
+      "Avg_Orders": 14.3,
+      "Customers_%": 14.9,
+      "Revenue_%": 15.5
+    },
+    {
+      "RFM_Segment": "Loyal",
+      "Customers": 407,
+      "Revenue": 15256222.7,
+      "Avg_Recency": 47.8,
+      "Avg_Orders": 23.4,
+      "Customers_%": 9.2,
+      "Revenue_%": 15.1
+    },
+    {
+      "RFM_Segment": "Potential Loyalists",
+      "Customers": 599,
+      "Revenue": 6976815.0,
+      "Avg_Recency": 15.7,
+      "Avg_Orders": 7.3,
+      "Customers_%": 13.5,
+      "Revenue_%": 6.9
+    },
+    {
+      "RFM_Segment": "Hibernating / Lost",
+      "Customers": 1108,
+      "Revenue": 5538286.2,
+      "Avg_Recency": 416.1,
+      "Avg_Orders": 3.0,
+      "Customers_%": 25.1,
+      "Revenue_%": 5.5
+    },
+    {
+      "RFM_Segment": "Need Attention",
+      "Customers": 477,
+      "Revenue": 4453293.8,
+      "Avg_Recency": 50.1,
+      "Avg_Orders": 5.9,
+      "Customers_%": 10.8,
+      "Revenue_%": 4.4
+    },
+    {
+      "RFM_Segment": "New / One-time Recent",
+      "Customers": 121,
+      "Revenue": 385023.0,
+      "Avg_Recency": 15.9,
+      "Avg_Orders": 2.1,
+      "Customers_%": 2.7,
+      "Revenue_%": 0.4
+    }
+  ],
+  "avg_retention_m1": 37.8,
+  "avg_retention_m3": 37.9,
+  "avg_retention_m12": 34.0,
+  "churn_model": {
+    "train_population": 3149,
+    "churn_rate_pct": 21.4,
+    "test_auc": 0.734,
+    "top_churn_drivers": {
+      "tenure_days": 0.09,
+      "spend_12m": 0.1,
+      "recency_days": 0.17
+    },
+    "top_retention_drivers": {
+      "orders_last3m": -0.73,
+      "orders_12m": -0.44,
+      "orders_prev3m": -0.27
+    }
+  },
+  "churn_scored_customers": 3340,
+  "churn_high_risk_customers": 460,
+  "churn_high_risk_spend_12m": 1392961,
+  "ab_test": {
+    "control_conv_pct": 19.71,
+    "treatment_conv_pct": 23.83,
+    "abs_lift_pp": 4.13,
+    "rel_lift_pct": 20.9,
+    "ci95_pp": [
+      1.24,
+      7.01
+    ],
+    "z": 2.791,
+    "p_value": 0.0053,
+    "significant": true,
+    "rev_per_cust_control": 549.87,
+    "rev_per_cust_treatment": 687.08,
+    "revenue_t_pvalue": 0.0218,
+    "mde_pp": 3.98,
+    "n_control": 1502,
+    "n_treatment": 1628
+  },
+  "forecast": {
+    "model": "Seasonal naive x recent growth",
+    "backtest_mape_pct": {
+      "Regression (trend + seasonality)": 13.6,
+      "Seasonal naive x recent growth": 12.9
+    },
+    "months": [
+      "2026-01",
+      "2026-02",
+      "2026-03"
+    ],
+    "forecast": [
+      3277823,
+      2850705,
+      3613386
+    ],
+    "lower": [
+      2753984,
+      2395125,
+      3035920
+    ],
+    "upper": [
+      3901302,
+      3392942,
+      4300693
+    ],
+    "q1_2026_total": 9741914,
+    "q1_2025_actual": 8731686,
+    "q1_growth_pct": 11.6
+  }
+}
